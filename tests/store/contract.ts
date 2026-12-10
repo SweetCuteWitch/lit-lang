@@ -76,8 +76,8 @@ export function storeContract(makeStore: () => Store | Promise<Store>) {
     const T00 = '2026-11-01T08:00:00.000Z';
     const old2 = await store.upsertWord(word('old2'), 1, T00);
     await store.updateWordBox(old2.id, 2, T00);
-    const old1 = await store.upsertWord(word('old1'), 1, T0);
-    await store.updateWordBox(old1.id, 1, T0);
+    const old1 = await store.upsertWord(word('old1'), 1, T00);
+    await store.updateWordBox(old1.id, 1, T00);
     const new1 = await store.upsertWord(word('new1'), 5, T0);
     await store.updateWordBox(new1.id, 1, T0);
     await store.upsertWord(word('fresh'), 3, T0);

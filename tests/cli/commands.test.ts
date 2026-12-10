@@ -80,6 +80,7 @@ describe('cli', () => {
     it('rejects a missing or broken range', async () => {
       expect(await run('vocab', 'known')).toBe(1);
       expect(await run('vocab', 'known', '--lessons', 'x')).toBe(1);
+      expect(await run('vocab', 'known', '--lessons', '5-3')).toBe(1);
       expect((await byLemma()).labas.box).toBe(0);
     });
   });

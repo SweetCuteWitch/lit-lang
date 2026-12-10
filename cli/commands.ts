@@ -482,6 +482,10 @@ export async function runCommand(argv: string[], deps: CliDeps): Promise<number>
         }
         const from = Number(m[1]);
         const to = Number(m[2] ?? m[1]);
+        if (from > to) {
+          deps.out(`Неверный диапазон уроков: ${from}–${to}`);
+          return 1;
+        }
         const dueAt = new Date(deps.now().getTime() + BOX_INTERVAL_DAYS[MAX_BOX] * 86_400_000).toISOString();
         const words = (await deps.store.listWords()).filter((w) => w.lessonNo >= from && w.lessonNo <= to);
         for (const w of words) await deps.store.updateWordBox(w.id, MAX_BOX, dueAt);
