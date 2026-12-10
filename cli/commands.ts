@@ -13,6 +13,7 @@ import { TaskInput } from '../src/tasks/schema';
 import type { ValidationEnv } from '../src/tasks/validate';
 import { validateTask, validateTheory } from '../src/tasks/validate';
 import { esc } from '../src/telegram/format';
+import { BOX_INTERVAL_DAYS, MAX_BOX } from '../src/learn/srs';
 import { localDate } from '../src/time';
 
 export interface CliDeps extends BotCtx {
@@ -421,6 +422,7 @@ export const USAGE = `Команды:
   weak-spots [--days 14]         частые ошибки по тегам и последние ошибки
   course load [--file course/lessons.json] | course show [N]
   vocab [--due]                  словарь пользователя
+  vocab known --lessons A-B      отметить слова уроков выученными (box 6, показ через 32 дня)
   inflect <лемма>                все формы слова из лексикона
   lookup <форма>                 чьей формой является слово
   bank add --file <json>         добавить порции, задания и рецепты (проверяются лексиконом);
@@ -472,6 +474,20 @@ export async function runCommand(argv: string[], deps: CliDeps): Promise<number>
       }
       break;
     case 'vocab': {
+      if (sub === 'known') {
+        const m = /^(\d+)(?:-(\d+))?$/.exec(values.lessons ?? '');
+        if (!m) {
+          deps.out('Нужно --lessons A-B или --lessons N');
+          return 1;
+        }
+        const from = Number(m[1]);
+        const to = Number(m[2] ?? m[1]);
+        const dueAt = new Date(deps.now().getTime() + BOX_INTERVAL_DAYS[MAX_BOX] * 86_400_000).toISOString();
+        const words = (await deps.store.listWords()).filter((w) => w.lessonNo >= from && w.lessonNo <= to);
+        for (const w of words) await deps.store.updateWordBox(w.id, MAX_BOX, dueAt);
+        deps.out(`Отмечено выученными: ${words.length} слов (уроки ${from === to ? from : `${from}–${to}`})`);
+        return 0;
+      }
       const list = values.due ? await deps.store.dueWords(deps.now().toISOString(), 1000) : await deps.store.listWords();
       for (const w of list) deps.out(`${w.lemma}\t${w.translation}\tурок ${w.lessonNo}\tbox ${w.box}${w.verified ? '' : '\t(непроверено)'}`);
       deps.out(`Всего: ${list.length}`);

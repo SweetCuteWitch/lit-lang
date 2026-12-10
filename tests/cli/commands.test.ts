@@ -55,6 +55,35 @@ describe('cli', () => {
     expect(out[0]).toContain('укажите pos и keyForms');
   });
 
+  describe('vocab known', () => {
+    const NOW = '2026-11-03T10:00:00.000Z';
+    beforeEach(async () => {
+      for (const [lemma, no] of [['labas', 1], ['knyga', 3], ['vaikas', 5]] as const) {
+        await store.upsertWord({ lemma, translation: lemma, pos: 'noun', gender: null, keyForms: [lemma], example: null, verified: true }, no, NOW);
+      }
+    });
+    const byLemma = async () => Object.fromEntries((await store.listWords()).map((w) => [w.lemma, w]));
+
+    it('marks words of the lessons as learned and leaves others alone', async () => {
+      expect(await run('vocab', 'known', '--lessons', '1-4')).toBe(0);
+      const w = await byLemma();
+      expect(w.labas).toMatchObject({ box: 6, dueAt: '2026-12-05T10:00:00.000Z' });
+      expect(w.knyga).toMatchObject({ box: 6 });
+      expect(w.vaikas).toMatchObject({ box: 0, dueAt: NOW });
+      expect(out.at(-1)).toBe('Отмечено выученными: 2 слов (уроки 1–4)');
+    });
+    it('accepts a single lesson', async () => {
+      expect(await run('vocab', 'known', '--lessons', '3')).toBe(0);
+      expect((await byLemma()).knyga.box).toBe(6);
+      expect((await byLemma()).labas.box).toBe(0);
+    });
+    it('rejects a missing or broken range', async () => {
+      expect(await run('vocab', 'known')).toBe(1);
+      expect(await run('vocab', 'known', '--lessons', 'x')).toBe(1);
+      expect((await byLemma()).labas.box).toBe(0);
+    });
+  });
+
   it('prints forms and status', async () => {
     expect(await run('inflect', 'gyventi')).toBe(0);
     expect(out.join('\n')).toContain('pres.1sg=gyvenu');
