@@ -177,6 +177,7 @@ export interface Store {
   /** Inserts or updates by lemma; box and dueAt of an existing word are kept. */
   upsertWord(w: WordInput, lessonNo: number, now: string): Promise<Word>;
   getWord(id: string): Promise<Word | null>;
+  /** Due words: lower box first (new and forgotten), then newer lessons, then longest waiting. */
   dueWords(now: string, limit: number): Promise<Word[]>;
   updateWordBox(id: string, box: number, dueAt: string): Promise<void>;
   listWords(): Promise<Word[]>;

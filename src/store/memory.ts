@@ -83,7 +83,7 @@ export function createMemoryStore(): Store {
     async dueWords(now, limit) {
       return words
         .filter((w) => w.dueAt <= now)
-        .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
+        .sort((a, b) => a.box - b.box || b.lessonNo - a.lessonNo || a.dueAt.localeCompare(b.dueAt))
         .slice(0, limit)
         .map(clone);
     },

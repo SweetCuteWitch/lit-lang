@@ -72,6 +72,19 @@ export function storeContract(makeStore: () => Store | Promise<Store>) {
     expect((await store.listWords()).length).toBe(2);
   });
 
+  it('dueWords puts lower boxes and newer lessons first', async () => {
+    const T00 = '2026-11-01T08:00:00.000Z';
+    const old2 = await store.upsertWord(word('old2'), 1, T00);
+    await store.updateWordBox(old2.id, 2, T00);
+    const old1 = await store.upsertWord(word('old1'), 1, T0);
+    await store.updateWordBox(old1.id, 1, T0);
+    const new1 = await store.upsertWord(word('new1'), 5, T0);
+    await store.updateWordBox(new1.id, 1, T0);
+    await store.upsertWord(word('fresh'), 3, T0);
+    expect((await store.dueWords(T1, 10)).map((x) => x.lemma)).toEqual(['fresh', 'new1', 'old1', 'old2']);
+    expect((await store.dueWords(T1, 2)).map((x) => x.lemma)).toEqual(['fresh', 'new1']);
+  });
+
   it('adds, filters and updates tasks', async () => {
     const p = await store.addPortion({ lessonNo: 1, seq: 1, theory: 't', words: [] });
     const [a, b] = await store.addTasks(

@@ -151,7 +151,7 @@ export function createSupabaseStore(cfg: Cfg): Store {
       return r ? wordRow(r) : null;
     },
     async dueWords(now, limit) {
-      return (must(await db.from('words').select('*').lte('due_at', now).order('due_at').limit(limit), 'dueWords') as any[]).map(wordRow);
+      return (must(await db.from('words').select('*').lte('due_at', now).order('box').order('lesson_no', { ascending: false }).order('due_at').limit(limit), 'dueWords') as any[]).map(wordRow);
     },
     async updateWordBox(id, box, dueAt) {
       must(await db.from('words').update({ box, due_at: dueAt }).eq('id', id), 'updateWordBox');
